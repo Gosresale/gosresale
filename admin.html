@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOSRESALE AI — Admin Panel</title>
+  <meta name="description" content="Админ-панель для управления AI-сайтом: товары, заказы, отзывы, тарифы, настройки." />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    :root {
+      --bg: #070b12;
+      --panel: rgba(255, 255, 255, 0.06);
+      --panel2: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --green: #00ff99;
+      --blue: #00aaff;
+      --red: #ff4d6d;
+      --yellow: #ffc857;
+      --radius: 22px;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(0, 255, 153, 0.16), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(0, 170, 255, 0.16), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      z-index: -1;
+      mask-image: linear-gradient(to bottom, black, transparent);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      width: min(460px, 100%);
+      padding: 30px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.075);
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 100px rgba(0,0,0,0.45);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      display: grid;
+      place-items: center;
+      color: #031016;
+      font-weight: 950;
+      box-shadow: 0 0 45px rgba(0,255,153,0.25);
+    }
+
+    .brand h1 {
+      font-size: 23px;
+      letter-spacing: -0.6px;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255,255,255,0.07);
+      border-radius: 15px;
+      padding: 13px 14px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: #6f7f95;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border-radius: 15px;
+      font-weight: 850;
+      transition: 0.22s;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      color: #031016;
+      box-shadow: 0 16px 45px rgba(0,255,153,0.22);
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(255,77,109,0.13);
+      border: 1px solid rgba(255,77,109,0.25);
+      color: #ffb3c0;
+    }
+
+    .btn-warning {
+      background: rgba(255,200,87,0.12);
+      border: 1px solid rgba(255,200,87,0.25);
+      color: #ffe2a0;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .notice {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .notice.active {
+      display: block;
+    }
+
+    .notice.ok {
+      background: rgba(0,255,153,0.10);
+      border: 1px solid rgba(0,255,153,0.22);
+      color: #a8ffd7;
+    }
+
+    .notice.err {
+      background: rgba(255,77,109,0.12);
+      border: 1px solid rgba(255,77,109,0.22);
+      color: #ffc0cb;
+    }
+
+    .app {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app.active {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px;
+      border-right: 1px solid var(--border);
+      background: rgba(4, 8, 14, 0.72);
+      backdrop-filter: blur(18px);
+      overflow-y: auto;
+    }
+
+    .side-nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      color: #b8c4d6;
+      border: 1px solid transparent;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border-color: rgba(255,255,255,0.10);
+    }
+
+    .main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar h2 {
+      letter-spacing: -0.7px;
+      font-size: 24px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      min-width: 0;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card strong {
+      font-size: 30px;
+      letter-spacing: -1px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .panel {
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      margin-bottom: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head h3 {
+      font-size: 20px;
+      letter-spacing: -0.4px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      background: rgba(0,0,0,0.18);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      color: #d7e4f3;
+      font-size: 13px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    td {
+      color: #eef4fb;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      white-space: nowrap;
+    }
+
+    .tag.green {
+      color: #a7ffd7;
+      background: rgba(0,255,153,0.10);
+      border-color: rgba(0,255,153,0.2);
+    }
+
+    .tag.red {
+      color: #ffc0cb;
+      background: rgba(255,77,109,0.10);
+      border-color: rgba(255,77,109,0.22);
+    }
+
+    .tag.yellow {
+      color: #ffe2a0;
+      background: rgba(255,200,87,0.11);
+      border-color: rgba(255,200,87,0.23);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .product-mini {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+    }
+
+    .emoji-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(0,255,153,0.16), rgba(0,170,255,0.16));
+      border: 1px solid rgba(255,255,255,0.09);
+      font-size: 22px;
+      flex: 0 0 auto;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+    }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .search {
+      max-width: 380px;
+    }
+
+    .codebox {
+      width: 100%;
+      min-height: 240px;
+      background: rgba(0,0,0,0.35);
+      color: #b9ffd9;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 14px;
+      font-family: monospace;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      border: 1px dashed rgba(255,255,255,0.16);
+      border-radius: 18px;
+    }
+
+    .mobile-menu {
+      display: none;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .preview-link {
+      color: #7edcff;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    @media (max-width: 1050px) {
+      .app.active {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-menu {
+        display: block;
+      }
+
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .main {
+        padding: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .login-box {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-page" id="loginPage">
+    <div class="login-box">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          <h1>GOSRESALE Admin</h1>
+          <p>Панель управления сайтом</p>
+        </div>
+      </div>
+
+      <div class="notice" id="loginNotice"></div>
+
+      <input class="input" id="loginEmail" placeholder="Email администратора" value="admin@gosresale.ai" />
+      <input class="input" id="loginPassword" type="password" placeholder="Пароль" value="admin123" />
+      <button class="btn btn-main btn-full" onclick="adminLogin()">Войти в админку</button>
+
+      <br /><br />
+      <p class="hint">
+        Демо-доступ: <b>admin@gosresale.ai</b> / <b>admin123</b><br>
+        После загрузки на GitHub Pages поменяй пароль внутри этого файла.
+      </p>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          <h1>Admin Panel</h1>
+          <p>GOSRESALE AI</p>
+        </div>
+      </div>
+
+      <div class="side-nav">
+        <button class="btn nav-btn active" data-target="dashboard" onclick="openSection('dashboard')">📊 Главная</button>
+        <button class="btn nav-btn" data-target="products" onclick="openSection('products')">📦 Товары</button>
+        <button class="btn nav-btn" data-target="orders" onclick="openSection('orders')">🧾 Заказы</button>
+        <button class="btn nav-btn" data-target="settings" onclick="openSection('settings')">⚙️ Настройки сайта</button>
+        <button class="btn nav-btn" data-target="pricing" onclick="openSection('pricing')">💳 Тарифы</button>
+        <button class="btn nav-btn" data-target="reviews" onclick="openSection('reviews')">⭐ Отзывы</button>
+        <button class="btn nav-btn" data-target="users" onclick="openSection('users')">👤 Пользователи</button>
+        <button class="btn nav-btn" data-target="backup" onclick="openSection('backup')">💾 Экспорт / импорт</button>
+      </div>
+
+      <br>
+      <a class="btn btn-ghost btn-full" href="index.html" target="_blank">Открыть сайт</a>
+      <br><br>
+      <button class="btn btn-danger btn-full" onclick="logoutAdmin()">Выйти</button>
+    </aside>
+
+    <main class="main">
+      <select class="select mobile-menu" onchange="openSection(this.value)">
+        <option value="dashboard">📊 Главная</option>
+        <option value="products">📦 Товары</option>
+        <option value="orders">🧾 Заказы</option>
+        <option value="settings">⚙️ Настройки сайта</option>
+        <option value="pricing">💳 Тарифы</option>
+        <option value="reviews">⭐ Отзывы</option>
+        <option value="users">👤 Пользователи</option>
+        <option value="backup">💾 Экспорт / импорт</option>
+      </select>
+
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle">Главная</h2>
+          <p class="hint">Управление данными сайта через отдельную админ-панель.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" onclick="seedDemoData()">Заполнить демо</button>
+          <a class="btn btn-main" href="index.html" target="_blank">Посмотреть сайт</a>
+        </div>
+      </div>
+
+      <section class="section active" id="dashboard">
+        <div class="cards">
+          <div class="card">
+            <h3>Товары</h3>
+            <strong id="statProducts">0</strong>
+            <p>Количество товаров в каталоге.</p>
+          </div>
+          <div class="card">
+            <h3>Заказы</h3>
+            <strong id="statOrders">0</strong>
+            <p>Все заявки и покупки.</p>
+          </div>
+          <div class="card">
+            <h3>Отзывы</h3>
+            <strong id="statReviews">0</strong>
+            <p>Отзывы на сайте.</p>
+          </div>
+          <div class="card">
+            <h3>Тарифы</h3>
+            <strong id="statPricing">0</strong>
+            <p>Пакеты и планы оплаты.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Быстрые действия</h3>
+          </div>
+          <div class="tools">
+            <button class="btn btn-main" onclick="openSection('products')">Добавить товар</button>
+            <button class="btn btn-ghost" onclick="openSection('settings')">Изменить главный экран</button>
+            <button class="btn btn-ghost" onclick="openSection('backup')">Скачать бэкап</button>
+            <button class="btn btn-warning" onclick="clearAllData()">Сбросить данные</button>
+          </div>
+          <p class="hint">
+            Товары сохраняются в ключ <b>ai_products</b>. Твой прошлый <b>index.html</b> уже читает этот ключ,
+            поэтому товары из этой админки появятся на сайте после входа пользователя.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="products">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 id="productFormTitle">Добавить товар</h3>
+              <button class="btn btn-ghost mini-btn" onclick="resetProductForm()">Очистить</button>
+            </div>
+
+            <input type="hidden" id="productId" />
+            <input class="input" id="productTitle" placeholder="Название товара" />
+            <div class="row">
+              <input class="input" id="productPrice" placeholder="Цена, например 9$" />
+              <input class="input" id="productIcon" placeholder="Эмодзи, например 🚀" />
+            </div>
+            <div class="row">
+              <input class="input" id="productCategory" placeholder="Категория, например Prompts" />
+              <select class="select" id="productStatus">
+                <option value="active">Активен</option>
+                <option value="hidden">Скрыт</option>
+              </select>
+            </div>
+            <input class="input" id="productImage" placeholder="Ссылка на картинку, необязательно" />
+            <input class="input" id="productFile" placeholder="Ссылка на файл / урок / Telegram, необязательно" />
+            <textarea class="textarea" id="productDesc" placeholder="Описание товара"></textarea>
+
+            <button class="btn btn-main btn-full" onclick="saveProduct()">Сохранить товар</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Каталог товаров</h3>
+            </div>
+
+            <input class="input search" id="productSearch" placeholder="Поиск по товарам..." oninput="renderProducts()" />
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Товар</th>
+                    <th>Цена</th>
+                    <th>Категория</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="orders">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Заказы</h3>
+            <button class="btn btn-main" onclick="addDemoOrder()">Добавить тестовый заказ</button>
+          </div>
+
+          <p class="hint">
+            Чтобы заказы с сайта попадали сюда, внизу ответа есть маленькая замена функции <b>buyProduct()</b>
+            для твоего <b>index.html</b>.
+          </p>
+          <br>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Номер</th>
+                  <th>Клиент</th>
+                  <th>Товар</th>
+                  <th>Сумма</th>
+                  <th>Статус</th>
+                  <th>Дата</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="settings">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Настройки главного экрана</h3>
+            </div>
+
+            <input class="input" id="siteName" placeholder="Название сайта" />
+            <input class="input" id="heroBadge" placeholder="Бейдж над заголовком" />
+            <input class="input" id="heroTitle" placeholder="Главный заголовок" />
+            <textarea class="textarea" id="heroText" placeholder="Описание на главном экране"></textarea>
+            <div class="row">
+              <input class="input" id="telegramLink" placeholder="Telegram ссылка" />
+              <input class="input" id="contactText" placeholder="Контакт / support" />
+            </div>
+            <div class="row">
+              <input class="input" id="mainColor" placeholder="Главный цвет, например #00ff99" />
+              <input class="input" id="secondColor" placeholder="Второй цвет, например #00aaff" />
+            </div>
+
+            <button class="btn btn-main btn-full" onclick="saveSettings()">Сохранить настройки</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Код для подключения настроек</h3>
+            </div>
+            <p class="hint">
+              Вставь этот скрипт в <b>index.html</b> перед закрывающим тегом <b>&lt;/body&gt;</b>,
+              чтобы сайт подтягивал настройки из админки.
+            </p>
+            <br>
+            <textarea class="codebox" id="settingsScript" readonly></textarea>
+            <br><br>
+            <button class="btn btn-ghost" onclick="copySettingsScript()">Скопировать код</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="pricing">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 id="pricingFormTitle">Добавить тариф</h3>
+              <button class="btn btn-ghost mini-btn" onclick="resetPricingForm()">Очистить</button>
+            </div>
+
+            <input type="hidden" id="pricingId" />
+            <input class="input" id="pricingName" placeholder="Название тарифа" />
+            <input class="input" id="pricingPrice" placeholder="Цена, например 9$" />
+            <textarea class="textarea" id="pricingDesc" placeholder="Описание тарифа"></textarea>
+            <textarea class="textarea" id="pricingFeatures" placeholder="Функции через новую строку"></textarea>
+            <select class="select" id="pricingFeatured">
+              <option value="false">Обычный тариф</option>
+              <option value="true">Главный тариф</option>
+            </select>
+
+            <button class="btn btn-main btn-full" onclick="savePricing()">Сохранить тариф</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Список тарифов</h3>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Тариф</th>
+                    <th>Цена</th>
+                    <th>Тип</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="pricingTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="reviews">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 id="reviewFormTitle">Добавить отзыв</h3>
+              <button class="btn btn-ghost mini-btn" onclick="resetReviewForm()">Очистить</button>
+            </div>
+
+            <input type="hidden" id="reviewId" />
+            <input class="input" id="reviewName" placeholder="Имя клиента" />
+            <input class="input" id="reviewRole" placeholder="Кто он, например клиент / ученик" />
+            <textarea class="textarea" id="reviewText" placeholder="Текст отзыва"></textarea>
+
+            <button class="btn btn-main btn-full" onclick="saveReview()">Сохранить отзыв</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Отзывы</h3>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Клиент</th>
+                    <th>Роль</th>
+                    <th>Отзыв</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+                <tbody id="reviewsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="users">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Пользователи</h3>
+          </div>
+
+          <p class="hint">
+            На статическом GitHub Pages нельзя увидеть всех реальных пользователей без базы данных.
+            Здесь отображается пользователь, который зарегистрировался в этом браузере через твой сайт.
+          </p>
+          <br>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Имя</th>
+                  <th>Email</th>
+                  <th>Роль</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="backup">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Экспорт данных</h3>
+            </div>
+
+            <p class="hint">
+              Скачай JSON-бэкап, чтобы перенести товары, настройки, тарифы и отзывы в другой браузер.
+            </p>
+            <br>
+
+            <div class="tools">
+              <button class="btn btn-main" onclick="downloadBackup()">Скачать backup.json</button>
+              <button class="btn btn-ghost" onclick="fillExportBox()">Показать JSON</button>
+            </div>
+
+            <textarea class="codebox" id="exportBox" placeholder="Здесь появится JSON с данными"></textarea>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Импорт данных</h3>
+            </div>
+
+            <p class="hint">
+              Вставь сюда JSON-бэкап и нажми импорт. Текущие данные будут заменены.
+            </p>
+            <br>
+
+            <textarea class="codebox" id="importBox" placeholder="Вставь backup.json сюда"></textarea>
+            <br><br>
+            <button class="btn btn-warning" onclick="importBackup()">Импортировать данные</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = "admin@gosresale.ai";
+    const ADMIN_PASSWORD = "admin123";
+
+    const KEYS = {
+      products: "ai_products",
+      orders: "ai_orders",
+      settings: "ai_site_settings",
+      pricing: "ai_pricing",
+      reviews: "ai_reviews",
+      user: "ai_user",
+      adminSession: "ai_admin_session"
+    };
+
+    const defaultProducts = [
+      {
+        id: uid(),
+        title: "AI Prompts Pack",
+        price: "5$",
+        icon: "🧠",
+        category: "Prompts",
+        status: "active",
+        image: "",
+        file: "",
+        desc: "Набор промтов для генерации контента, идей, продаж и Telegram-постов."
+      },
+      {
+        id: uid(),
+        title: "База AI-ниш",
+        price: "9$",
+        icon: "📈",
+        category: "Ниши",
+        status: "active",
+        image: "",
+        file: "",
+        desc: "Подборка ниш, которые можно запускать через TikTok, Telegram и AI."
+      },
+      {
+        id: uid(),
+        title: "Контент-план на 30 дней",
+        price: "7$",
+        icon: "🎬",
+        category: "Контент",
+        status: "active",
+        image: "",
+        file: "",
+        desc: "Готовая структура видео, хуков, CTA и постов для продвижения."
+      }
+    ];
+
+    const defaultSettings = {
+      siteName: "GOSRESALE AI",
+      heroBadge: "⚡ Искусственный интеллект для заработка и контента",
+      heroTitle: "Запусти свой путь в AI-мире",
+      heroText: "Современная платформа про искусственный интеллект: мини-продукты, AI-инструменты, промты, обучение, идеи для контента и автоматизация.",
+      telegramLink: "https://t.me/gostalanty",
+      contactText: "Telegram support",
+      mainColor: "#00ff99",
+      secondColor: "#00aaff"
+    };
+
+    const defaultPricing = [
+      {
+        id: uid(),
+        name: "Start",
+        price: "0$",
+        desc: "Для старта и знакомства с AI.",
+        features: ["Бесплатные промты", "Базовые идеи", "Открытые материалы"],
+        featured: false
+      },
+      {
+        id: uid(),
+        name: "Pro",
+        price: "9$",
+        desc: "Для тех, кто хочет делать контент и продукт.",
+        features: ["AI-гайды", "Контент-планы", "База ниш", "Шаблоны продаж"],
+        featured: true
+      }
+    ];
+
+    const defaultReviews = [
+      {
+        id: uid(),
+        name: "Дима",
+        role: "Клиент",
+        text: "Сайт выглядит как настоящий AI-продукт. Можно сразу вести людей из TikTok."
+      },
+      {
+        id: uid(),
+        name: "Артём",
+        role: "Ученик",
+        text: "Понравился личный кабинет, каталог и AI-помощник. Для старта очень мощно."
+      }
+    ];
+
+    function uid() {
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function read(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function write(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+      refreshAll();
+    }
+
+    function ensureData() {
+      if (!localStorage.getItem(KEYS.products)) writeSilent(KEYS.products, defaultProducts);
+      if (!localStorage.getItem(KEYS.settings)) writeSilent(KEYS.settings, defaultSettings);
+      if (!localStorage.getItem(KEYS.pricing)) writeSilent(KEYS.pricing, defaultPricing);
+      if (!localStorage.getItem(KEYS.reviews)) writeSilent(KEYS.reviews, defaultReviews);
+      if (!localStorage.getItem(KEYS.orders)) writeSilent(KEYS.orders, []);
+    }
+
+    function writeSilent(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function adminLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+
+      if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+        localStorage.setItem(KEYS.adminSession, "true");
+        showApp();
+      } else {
+        showLoginNotice("err", "Неверный email или пароль.");
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(KEYS.adminSession);
+      location.reload();
+    }
+
+    function showLoginNotice(type, text) {
+      const box = document.getElementById("loginNotice");
+      box.className = "notice active " + type;
+      box.textContent = text;
+    }
+
+    function showApp() {
+      ensureData();
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("app").classList.add("active");
+      fillSettingsForm();
+      fillSettingsScript();
+      refreshAll();
+    }
+
+    function openSection(id) {
+      document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.target === id);
+      });
+
+      const titles = {
+        dashboard: "Главная",
+        products: "Товары",
+        orders: "Заказы",
+        settings: "Настройки сайта",
+        pricing: "Тарифы",
+        reviews: "Отзывы",
+        users: "Пользователи",
+        backup: "Экспорт / импорт"
+      };
+
+      document.getElementById("pageTitle").textContent = titles[id] || "Админ-панель";
+
+      const mobileMenu = document.querySelector(".mobile-menu");
+      if (mobileMenu) mobileMenu.value = id;
+
+      refreshAll();
+    }
+
+    function refreshAll() {
+      renderStats();
+      renderProducts();
+      renderOrders();
+      renderPricing();
+      renderReviews();
+      renderUsers();
+    }
+
+    function renderStats() {
+      document.getElementById("statProducts").textContent = read(KEYS.products, []).length;
+      document.getElementById("statOrders").textContent = read(KEYS.orders, []).length;
+      document.getElementById("statReviews").textContent = read(KEYS.reviews, []).length;
+      document.getElementById("statPricing").textContent = read(KEYS.pricing, []).length;
+    }
+
+    function renderProducts() {
+      const tbody = document.getElementById("productsTable");
+      if (!tbody) return;
+
+      const search = (document.getElementById("productSearch")?.value || "").toLowerCase();
+      const products = read(KEYS.products, []).filter(item => {
+        return (
+          (item.title || "").toLowerCase().includes(search) ||
+          (item.desc || "").toLowerCase().includes(search) ||
+          (item.category || "").toLowerCase().includes(search)
+        );
+      });
+
+      if (!products.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty">Товаров пока нет</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = products.map(product => `
+        <tr>
+          <td>
+            <div class="product-mini">
+              <div class="emoji-box">${escapeHtml(product.icon || "📦")}</div>
+              <div>
+                <b>${escapeHtml(product.title || "Без названия")}</b><br>
+                <span class="hint">${escapeHtml((product.desc || "").slice(0, 75))}${(product.desc || "").length > 75 ? "..." : ""}</span>
+              </div>
+            </div>
+          </td>
+          <td><b>${escapeHtml(product.price || "-")}</b></td>
+          <td>${escapeHtml(product.category || "-")}</td>
+          <td>${product.status === "hidden" ? `<span class="tag red">Скрыт</span>` : `<span class="tag green">Активен</span>`}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-ghost mini-btn" onclick="editProduct('${product.id}')">Изменить</button>
+              <button class="btn btn-danger mini-btn" onclick="deleteProduct('${product.id}')">Удалить</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function saveProduct() {
+      const id = document.getElementById("productId").value || uid();
+      const product = {
+        id,
+        title: document.getElementById("productTitle").value.trim(),
+        price: document.getElementById("productPrice").value.trim(),
+        icon: document.getElementById("productIcon").value.trim() || "📦",
+        category: document.getElementById("productCategory").value.trim(),
+        status: document.getElementById("productStatus").value,
+        image: document.getElementById("productImage").value.trim(),
+        file: document.getElementById("productFile").value.trim(),
+        desc: document.getElementById("productDesc").value.trim()
+      };
+
+      if (!product.title || !product.price || !product.desc) {
+        alert("Заполни название, цену и описание товара.");
+        return;
+      }
+
+      const products = read(KEYS.products, []);
+      const index = products.findIndex(item => item.id === id);
+
+      if (index >= 0) {
+        products[index] = product;
+      } else {
+        products.push(product);
+      }
+
+      write(KEYS.products, products);
+      resetProductForm();
+      alert("Товар сохранён.");
+    }
+
+    function editProduct(id) {
+      const product = read(KEYS.products, []).find(item => item.id === id);
+      if (!product) return;
+
+      document.getElementById("productFormTitle").textContent = "Редактировать товар";
+      document.getElementById("productId").value = product.id;
+      document.getElementById("productTitle").value = product.title || "";
+      document.getElementById("productPrice").value = product.price || "";
+      document.getElementById("productIcon").value = product.icon || "";
+      document.getElementById("productCategory").value = product.category || "";
+      document.getElementById("productStatus").value = product.status || "active";
+      document.getElementById("productImage").value = product.image || "";
+      document.getElementById("productFile").value = product.file || "";
+      document.getElementById("productDesc").value = product.desc || "";
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Удалить товар?")) return;
+      const products = read(KEYS.products, []).filter(item => item.id !== id);
+      write(KEYS.products, products);
+    }
+
+    function resetProductForm() {
+      document.getElementById("productFormTitle").textContent = "Добавить товар";
+      ["productId", "productTitle", "productPrice", "productIcon", "productCategory", "productImage", "productFile", "productDesc"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("productStatus").value = "active";
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById("ordersTable");
+      if (!tbody) return;
+
+      const orders = read(KEYS.orders, []);
+
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty">Заказов пока нет</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(order => `
+        <tr>
+          <td><b>#${escapeHtml(order.id || "-")}</b></td>
+          <td>
+            ${escapeHtml(order.customer || "Гость")}<br>
+            <span class="hint">${escapeHtml(order.email || "-")}</span>
+          </td>
+          <td>${escapeHtml(order.product || "-")}</td>
+          <td><b>${escapeHtml(order.amount || "-")}</b></td>
+          <td>${orderTag(order.status)}</td>
+          <td>${escapeHtml(order.date || "-")}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-ghost mini-btn" onclick="changeOrderStatus('${order.id}', 'new')">Новый</button>
+              <button class="btn btn-warning mini-btn" onclick="changeOrderStatus('${order.id}', 'paid')">Оплачен</button>
+              <button class="btn btn-main mini-btn" onclick="changeOrderStatus('${order.id}', 'done')">Выдан</button>
+              <button class="btn btn-danger mini-btn" onclick="deleteOrder('${order.id}')">Удалить</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function orderTag(status) {
+      if (status === "paid") return `<span class="tag yellow">Оплачен</span>`;
+      if (status === "done") return `<span class="tag green">Выдан</span>`;
+      return `<span class="tag">Новый</span>`;
+    }
+
+    function changeOrderStatus(id, status) {
+      const orders = read(KEYS.orders, []).map(order => {
+        if (order.id === id) return { ...order, status };
+        return order;
+      });
+      write(KEYS.orders, orders);
+    }
+
+    function deleteOrder(id) {
+      if (!confirm("Удалить заказ?")) return;
+      write(KEYS.orders, read(KEYS.orders, []).filter(order => order.id !== id));
+    }
+
+    function addDemoOrder() {
+      const orders = read(KEYS.orders, []);
+      orders.unshift({
+        id: Math.floor(100000 + Math.random() * 900000).toString(),
+        customer: "Тестовый клиент",
+        email: "client@example.com",
+        product: "AI Prompts Pack",
+        amount: "5$",
+        status: "new",
+        date: new Date().toLocaleString("ru-RU")
+      });
+      write(KEYS.orders, orders);
+    }
+
+    function fillSettingsForm() {
+      const settings = read(KEYS.settings, defaultSettings);
+      document.getElementById("siteName").value = settings.siteName || "";
+      document.getElementById("heroBadge").value = settings.heroBadge || "";
+      document.getElementById("heroTitle").value = settings.heroTitle || "";
+      document.getElementById("heroText").value = settings.heroText || "";
+      document.getElementById("telegramLink").value = settings.telegramLink || "";
+      document.getElementById("contactText").value = settings.contactText || "";
+      document.getElementById("mainColor").value = settings.mainColor || "";
+      document.getElementById("secondColor").value = settings.secondColor || "";
+    }
+
+    function saveSettings() {
+      const settings = {
+        siteName: document.getElementById("siteName").value.trim(),
+        heroBadge: document.getElementById("heroBadge").value.trim(),
+        heroTitle: document.getElementById("heroTitle").value.trim(),
+        heroText: document.getElementById("heroText").value.trim(),
+        telegramLink: document.getElementById("telegramLink").value.trim(),
+        contactText: document.getElementById("contactText").value.trim(),
+        mainColor: document.getElementById("mainColor").value.trim() || "#00ff99",
+        secondColor: document.getElementById("secondColor").value.trim() || "#00aaff"
+      };
+
+      write(KEYS.settings, settings);
+      fillSettingsScript();
+      alert("Настройки сайта сохранены.");
+    }
+
+    function fillSettingsScript() {
+      const code = `<script>
+(function () {
+  const settings = JSON.parse(localStorage.getItem("ai_site_settings") || "{}");
+
+  if (settings.siteName) {
+    document.title = settings.siteName + " — Искусственный интеллект";
+    const logoText = document.querySelector(".logo span");
+    if (logoText) logoText.textContent = settings.siteName;
+  }
+
+  if (settings.mainColor) {
+    document.documentElement.style.setProperty("--admin-main-color", settings.mainColor);
+  }
+
+  const badge = document.querySelector(".badge");
+  if (badge && settings.heroBadge) badge.textContent = settings.heroBadge;
+
+  const heroTitle = document.querySelector(".hero h1");
+  if (heroTitle && settings.heroTitle) {
+    heroTitle.innerHTML = settings.heroTitle.replace("AI", '<span class="gradient-text">AI</span>');
+  }
+
+  const heroText = document.querySelector(".hero p");
+  if (heroText && settings.heroText) heroText.textContent = settings.heroText;
+
+  const footerContact = document.querySelector(".footer .small");
+  if (footerContact && settings.contactText) footerContact.textContent = "Связь: " + settings.contactText;
+})();
+<\/script>`;
+
+      document.getElementById("settingsScript").value = code;
+    }
+
+    function copySettingsScript() {
+      const box = document.getElementById("settingsScript");
+      box.select();
+      document.execCommand("copy");
+      alert("Код скопирован.");
+    }
+
+    function renderPricing() {
+      const tbody = document.getElementById("pricingTable");
+      if (!tbody) return;
+
+      const pricing = read(KEYS.pricing, []);
+
+      if (!pricing.length) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty">Тарифов пока нет</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = pricing.map(item => `
+        <tr>
+          <td>
+            <b>${escapeHtml(item.name || "-")}</b><br>
+            <span class="hint">${escapeHtml((item.desc || "").slice(0, 80))}</span>
+          </td>
+          <td><b>${escapeHtml(item.price || "-")}</b></td>
+          <td>${item.featured ? `<span class="tag green">Главный</span>` : `<span class="tag">Обычный</span>`}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-ghost mini-btn" onclick="editPricing('${item.id}')">Изменить</button>
+              <button class="btn btn-danger mini-btn" onclick="deletePricing('${item.id}')">Удалить</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function savePricing() {
+      const id = document.getElementById("pricingId").value || uid();
+
+      const item = {
+        id,
+        name: document.getElementById("pricingName").value.trim(),
+        price: document.getElementById("pricingPrice").value.trim(),
+        desc: document.getElementById("pricingDesc").value.trim(),
+        features: document.getElementById("pricingFeatures").value.split("\n").map(x => x.trim()).filter(Boolean),
+        featured: document.getElementById("pricingFeatured").value === "true"
+      };
+
+      if (!item.name || !item.price || !item.desc) {
+        alert("Заполни название, цену и описание тарифа.");
+        return;
+      }
+
+      const pricing = read(KEYS.pricing, []);
+      const index = pricing.findIndex(x => x.id === id);
+
+      if (index >= 0) pricing[index] = item;
+      else pricing.push(item);
+
+      write(KEYS.pricing, pricing);
+      resetPricingForm();
+      alert("Тариф сохранён.");
+    }
+
+    function editPricing(id) {
+      const item = read(KEYS.pricing, []).find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById("pricingFormTitle").textContent = "Редактировать тариф";
+      document.getElementById("pricingId").value = item.id;
+      document.getElementById("pricingName").value = item.name || "";
+      document.getElementById("pricingPrice").value = item.price || "";
+      document.getElementById("pricingDesc").value = item.desc || "";
+      document.getElementById("pricingFeatures").value = (item.features || []).join("\n");
+      document.getElementById("pricingFeatured").value = item.featured ? "true" : "false";
+    }
+
+    function deletePricing(id) {
+      if (!confirm("Удалить тариф?")) return;
+      write(KEYS.pricing, read(KEYS.pricing, []).filter(item => item.id !== id));
+    }
+
+    function resetPricingForm() {
+      document.getElementById("pricingFormTitle").textContent = "Добавить тариф";
+      ["pricingId", "pricingName", "pricingPrice", "pricingDesc", "pricingFeatures"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("pricingFeatured").value = "false";
+    }
+
+    function renderReviews() {
+      const tbody = document.getElementById("reviewsTable");
+      if (!tbody) return;
+
+      const reviews = read(KEYS.reviews, []);
+
+      if (!reviews.length) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty">Отзывов пока нет</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = reviews.map(item => `
+        <tr>
+          <td><b>${escapeHtml(item.name || "-")}</b></td>
+          <td>${escapeHtml(item.role || "-")}</td>
+          <td>${escapeHtml((item.text || "").slice(0, 120))}${(item.text || "").length > 120 ? "..." : ""}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-ghost mini-btn" onclick="editReview('${item.id}')">Изменить</button>
+              <button class="btn btn-danger mini-btn" onclick="deleteReview('${item.id}')">Удалить</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function saveReview() {
+      const id = document.getElementById("reviewId").value || uid();
+
+      const item = {
+        id,
+        name: document.getElementById("reviewName").value.trim(),
+        role: document.getElementById("reviewRole").value.trim(),
+        text: document.getElementById("reviewText").value.trim()
+      };
+
+      if (!item.name || !item.text) {
+        alert("Заполни имя и текст отзыва.");
+        return;
+      }
+
+      const reviews = read(KEYS.reviews, []);
+      const index = reviews.findIndex(x => x.id === id);
+
+      if (index >= 0) reviews[index] = item;
+      else reviews.push(item);
+
+      write(KEYS.reviews, reviews);
+      resetReviewForm();
+      alert("Отзыв сохранён.");
+    }
+
+    function editReview(id) {
+      const item = read(KEYS.reviews, []).find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById("reviewFormTitle").textContent = "Редактировать отзыв";
+      document.getElementById("reviewId").value = item.id;
+      document.getElementById("reviewName").value = item.name || "";
+      document.getElementById("reviewRole").value = item.role || "";
+      document.getElementById("reviewText").value = item.text || "";
+    }
+
+    function deleteReview(id) {
+      if (!confirm("Удалить отзыв?")) return;
+      write(KEYS.reviews, read(KEYS.reviews, []).filter(item => item.id !== id));
+    }
+
+    function resetReviewForm() {
+      document.getElementById("reviewFormTitle").textContent = "Добавить отзыв";
+      ["reviewId", "reviewName", "reviewRole", "reviewText"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById("usersTable");
+      if (!tbody) return;
+
+      const user = read(KEYS.user, null);
+
+      if (!user) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty">В этом браузере пока нет зарегистрированных пользователей</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = `
+        <tr>
+          <td><b>${escapeHtml(user.name || "Пользователь")}</b></td>
+          <td>${escapeHtml(user.email || "-")}</td>
+          <td>${user.isAdmin ? `<span class="tag green">Админ</span>` : `<span class="tag">Клиент</span>`}</td>
+          <td>
+            <button class="btn btn-danger mini-btn" onclick="deleteLocalUser()">Удалить локального пользователя</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function deleteLocalUser() {
+      if (!confirm("Удалить пользователя из этого браузера?")) return;
+      localStorage.removeItem(KEYS.user);
+      refreshAll();
+    }
+
+    function getBackupData() {
+      return {
+        products: read(KEYS.products, []),
+        orders: read(KEYS.orders, []),
+        settings: read(KEYS.settings, defaultSettings),
+        pricing: read(KEYS.pricing, []),
+        reviews: read(KEYS.reviews, []),
+        exportedAt: new Date().toISOString()
+      };
+    }
+
+    function fillExportBox() {
+      document.getElementById("exportBox").value = JSON.stringify(getBackupData(), null, 2);
+    }
+
+    function downloadBackup() {
+      const data = JSON.stringify(getBackupData(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "gosresale-ai-backup.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function importBackup() {
+      const raw = document.getElementById("importBox").value.trim();
+
+      if (!raw) {
+        alert("Вставь JSON-бэкап.");
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+
+        if (data.products) writeSilent(KEYS.products, data.products);
+        if (data.orders) writeSilent(KEYS.orders, data.orders);
+        if (data.settings) writeSilent(KEYS.settings, data.settings);
+        if (data.pricing) writeSilent(KEYS.pricing, data.pricing);
+        if (data.reviews) writeSilent(KEYS.reviews, data.reviews);
+
+        fillSettingsForm();
+        fillSettingsScript();
+        refreshAll();
+        alert("Данные импортированы.");
+      } catch (error) {
+        alert("Ошибка JSON. Проверь формат.");
+      }
+    }
+
+    function seedDemoData() {
+      if (!confirm("Заполнить демо-данными? Старые данные будут заменены.")) return;
+      writeSilent(KEYS.products, defaultProducts);
+      writeSilent(KEYS.settings, defaultSettings);
+      writeSilent(KEYS.pricing, defaultPricing);
+      writeSilent(KEYS.reviews, defaultReviews);
+      writeSilent(KEYS.orders, [
+        {
+          id: "100001",
+          customer: "Демо клиент",
+          email: "demo@example.com",
+          product: "AI Prompts Pack",
+          amount: "5$",
+          status: "new",
+          date: new Date().toLocaleString("ru-RU")
+        }
+      ]);
+      fillSettingsForm();
+      fillSettingsScript();
+      refreshAll();
+      alert("Демо-данные загружены.");
+    }
+
+    function clearAllData() {
+      if (!confirm("Сбросить товары, заказы, настройки, тарифы и отзывы?")) return;
+      Object.values(KEYS).forEach(key => {
+        if (key !== KEYS.adminSession) localStorage.removeItem(key);
+      });
+      ensureData();
+      fillSettingsForm();
+      fillSettingsScript();
+      refreshAll();
+      alert("Данные сброшены.");
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem(KEYS.adminSession) === "true") {
+        showApp();
+      }
+    });
+  </script>
+</body>
+</html>
